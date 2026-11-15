@@ -1,0 +1,33 @@
+From 0f5092958972c859900adf0871f354dcc9357d91 Mon Sep 17 00:00:00 2001
+From: XinYueNeko <3649745663@qq.com>
+Date: Sun, 15 Nov 2026 20:25:41 +0800
+Subject: [PATCH] fix-SpigotConfig-deprecated
+
+
+diff --git a/src/main/java/org/spigotmc/SpigotConfig.java b/src/main/java/org/spigotmc/SpigotConfig.java
+index 11c4d53df..eefbd54b2 100644
+--- a/src/main/java/org/spigotmc/SpigotConfig.java
++++ b/src/main/java/org/spigotmc/SpigotConfig.java
+@@ -62,7 +62,7 @@ public class SpigotConfig
+         } catch ( InvalidConfigurationException ex )
+         {
+             Bukkit.getLogger().log( Level.SEVERE, "Could not load spigot.yml, please correct your syntax errors", ex );
+-            throw Throwables.propagate( ex );
++            throw new RuntimeException(ex);
+         }
+ 
+         config.options().header( HEADER );
+@@ -110,7 +110,9 @@ public class SpigotConfig
+                         method.invoke( instance );
+                     } catch ( InvocationTargetException ex )
+                     {
+-                        throw Throwables.propagate( ex.getCause() );
++                        Throwable cause = ex.getCause();
++                        Throwables.throwIfUnchecked( cause );
++                        throw new RuntimeException( cause );
+                     } catch ( Exception ex )
+                     {
+                         Bukkit.getLogger().log( Level.SEVERE, "Error invoking " + method, ex );
+-- 
+2.56.1
+
