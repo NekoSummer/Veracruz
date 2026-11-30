@@ -1,0 +1,21 @@
+From 465eaad0f3dde5cf3d536ca4d8cb084e75cf834e Mon Sep 17 00:00:00 2001
+From: XinYueNeko <3649745663@qq.com>
+Date: Mon, 30 Nov 2026 18:35:21 +0800
+Subject: [PATCH] target rename
+
+
+diff --git a/pom.xml b/pom.xml
+index 08eda6b98..ef145fecc 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -103,6 +103,7 @@
+ 
+     <!-- This builds a completely 'ready to start' jar with all dependencies inside -->
+     <build>
++        <finalName>veracruz-${minecraft.version}</finalName>
+         <plugins>
+             <plugin>
+                 <groupId>net.md-5</groupId>
+-- 
+2.56.1
+
