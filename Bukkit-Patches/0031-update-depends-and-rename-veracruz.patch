@@ -1,0 +1,92 @@
+From a55f7efc5fd42247c113a169b3e96fe8aca65e60 Mon Sep 17 00:00:00 2001
+From: XinYueNeko <3649745663@qq.com>
+Date: Mon, 30 Nov 2026 18:33:54 +0800
+Subject: [PATCH] update depends and rename veracruz
+
+
+diff --git a/pom.xml b/pom.xml
+index a60968a5..b13a891a 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -67,7 +67,7 @@
+         <dependency>
+             <groupId>com.google.guava</groupId>
+             <artifactId>guava</artifactId>
+-            <version>33.7.2-jre</version>
++            <version>33.8.0-jre</version>
+             <scope>compile</scope>
+         </dependency>
+         <!-- bundled with Minecraft, should be kept in sync -->
+@@ -140,7 +140,7 @@
+             <plugin>
+                 <groupId>org.apache.maven.plugins</groupId>
+                 <artifactId>maven-jar-plugin</artifactId>
+-                <version>2.4</version>
++                <version>3.5.1</version>
+                 <configuration>
+                     <archive>
+                         <manifestEntries>
+diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
+index 5cc8bc99..a3c4b148 100644
+--- a/src/main/java/org/bukkit/Bukkit.java
++++ b/src/main/java/org/bukkit/Bukkit.java
+@@ -88,7 +88,7 @@ public final class Bukkit {
+         }
+ 
+         Bukkit.server = server;
+-        server.getLogger().info("This server is running " + getName() + " (\"" + getCodename() + "\")" + " version " + getVersion() + " (Implementing API version " + getBukkitVersion() + ")");
++        server.getLogger().info("This server is running " + getName() + " version " + getVersion() + " (Implementing API version " + getBukkitVersion() + ")");
+     }
+ 
+     /**
+@@ -101,16 +101,6 @@ public final class Bukkit {
+         return server.getName();
+     }
+ 
+-    /**
+-     * Gets the codename of this server implementation.
+-     *
+-     * @return codename of this server implementation
+-     */
+-    @NotNull
+-    public static String getCodename() {
+-        return server.getCodename();
+-    }
+-
+     /**
+      * Gets the version string of this server implementation.
+      *
+diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
+index c672aa80..2767f4e5 100644
+--- a/src/main/java/org/bukkit/Server.java
++++ b/src/main/java/org/bukkit/Server.java
+@@ -84,14 +84,6 @@ public interface Server extends PluginMessageRecipient {
+     @NotNull
+     public String getName();
+ 
+-    /**
+-     * Gets the codename of this server implementation.
+-     *
+-     * @return codename of this server implementation
+-     */
+-    @NotNull
+-    public String getCodename();
+-
+     /**
+      * Gets the version string of this server implementation.
+      *
+diff --git a/src/main/java/org/bukkit/command/defaults/VersionCommand.java b/src/main/java/org/bukkit/command/defaults/VersionCommand.java
+index 1ad6c1ff..f8a2e610 100644
+--- a/src/main/java/org/bukkit/command/defaults/VersionCommand.java
++++ b/src/main/java/org/bukkit/command/defaults/VersionCommand.java
+@@ -44,7 +44,6 @@ public class VersionCommand extends BukkitCommand {
+ 
+         if (args.length == 0) {
+             sender.sendMessage("This server is running " + ChatColor.AQUA + Bukkit.getName() + ChatColor.RESET + " version " + Bukkit.getVersion() + " (Implementing API version " + Bukkit.getBukkitVersion() + ")");
+-            sender.sendMessage("This is a final build for 1.13.2 by" + ChatColor.AQUA + " XinYueNeko " + ChatColor.RESET + "(https://github.com/NewmoomCat) Codename " + ChatColor.AQUA + Bukkit.getCodename() + ChatColor.RESET);
+         } else {
+             StringBuilder name = new StringBuilder();
+ 
+-- 
+2.56.1
+
