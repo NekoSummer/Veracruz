@@ -1,0 +1,29 @@
+From 677e7a7f37e173fe06c402740af0d16a5f036dbc Mon Sep 17 00:00:00 2001
+From: XinYueNeko <3649745663@qq.com>
+Date: Sat, 5 Dec 2026 11:46:46 +0800
+Subject: [PATCH] add new command
+
+
+diff --git a/src/main/java/org/bukkit/command/SimpleCommandMap.java b/src/main/java/org/bukkit/command/SimpleCommandMap.java
+index 1586f648..c2bcd9ec 100644
+--- a/src/main/java/org/bukkit/command/SimpleCommandMap.java
++++ b/src/main/java/org/bukkit/command/SimpleCommandMap.java
+@@ -9,6 +9,7 @@ import java.util.Iterator;
+ import java.util.List;
+ import java.util.Map;
+ 
++import cn.xinyue_neko.veracruz.command.JVMCommand;
+ import org.apache.commons.lang.Validate;
+ import org.bukkit.Location;
+ import org.bukkit.Server;
+@@ -32,6 +33,7 @@ public class SimpleCommandMap implements CommandMap {
+         register("bukkit", new ReloadCommand("reload"));
+         register("bukkit", new PluginsCommand("plugins"));
+         register("bukkit", new TimingsCommand("timings"));
++        register("veracruz", new JVMCommand("jvm"));
+     }
+ 
+     public void setFallbackCommands() {
+-- 
+2.56.1
+
