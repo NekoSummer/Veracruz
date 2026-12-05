@@ -15,6 +15,7 @@
     <modules>
         <module>Spigot-Server</module>
         <module>Spigot-API</module>
+        <module>fixpack</module>
     </modules>
 
     <properties>

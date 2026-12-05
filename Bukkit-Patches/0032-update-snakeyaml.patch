@@ -1,0 +1,147 @@
+From b120aadf17ce32f2f362104da84fbb7c1c4928d1 Mon Sep 17 00:00:00 2001
+From: XinYueNeko <3649745663@qq.com>
+Date: Sat, 5 Dec 2026 09:08:47 +0800
+Subject: [PATCH] update snakeyaml
+
+
+diff --git a/pom.xml b/pom.xml
+index b13a891a..12e04406 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -87,7 +87,13 @@
+         <dependency>
+             <groupId>org.yaml</groupId>
+             <artifactId>snakeyaml</artifactId>
+-            <version>1.33</version>
++            <version>2.7</version>
++            <scope>compile</scope>
++        </dependency>
++        <dependency>
++            <groupId>cn.xinyue-neko</groupId>
++            <artifactId>fixpack</artifactId>
++            <version>1.0.0</version>
+             <scope>compile</scope>
+         </dependency>
+         <!-- annotations -->
+diff --git a/src/main/java/org/bukkit/configuration/file/YamlConfiguration.java b/src/main/java/org/bukkit/configuration/file/YamlConfiguration.java
+index 441e7ff9..7600fb2f 100644
+--- a/src/main/java/org/bukkit/configuration/file/YamlConfiguration.java
++++ b/src/main/java/org/bukkit/configuration/file/YamlConfiguration.java
+@@ -14,6 +14,7 @@ import org.bukkit.configuration.ConfigurationSection;
+ import org.bukkit.configuration.InvalidConfigurationException;
+ import org.jetbrains.annotations.NotNull;
+ import org.yaml.snakeyaml.DumperOptions;
++import org.yaml.snakeyaml.LoaderOptions;
+ import org.yaml.snakeyaml.Yaml;
+ import org.yaml.snakeyaml.error.YAMLException;
+ import org.yaml.snakeyaml.representer.Representer;
+@@ -25,9 +26,10 @@ import org.yaml.snakeyaml.representer.Representer;
+ public class YamlConfiguration extends FileConfiguration {
+     protected static final String COMMENT_PREFIX = "# ";
+     protected static final String BLANK_CONFIG = "{}\n";
++    private final LoaderOptions yamlLoad = new LoaderOptions();
+     private final DumperOptions yamlOptions = new DumperOptions();
+-    private final Representer yamlRepresenter = new YamlRepresenter();
+-    private final Yaml yaml = new Yaml(new YamlConstructor(), yamlRepresenter, yamlOptions);
++    private final Representer yamlRepresenter = new YamlRepresenter(yamlOptions);
++    private final Yaml yaml = new Yaml(new YamlConstructor(yamlLoad), yamlRepresenter, yamlOptions);
+ 
+     @NotNull
+     @Override
+diff --git a/src/main/java/org/bukkit/configuration/file/YamlConstructor.java b/src/main/java/org/bukkit/configuration/file/YamlConstructor.java
+index 397b58c5..58c3f02c 100644
+--- a/src/main/java/org/bukkit/configuration/file/YamlConstructor.java
++++ b/src/main/java/org/bukkit/configuration/file/YamlConstructor.java
+@@ -5,6 +5,7 @@ import java.util.Map;
+ 
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
++import org.yaml.snakeyaml.LoaderOptions;
+ import org.yaml.snakeyaml.nodes.Node;
+ import org.yaml.snakeyaml.constructor.SafeConstructor;
+ import org.yaml.snakeyaml.error.YAMLException;
+@@ -14,7 +15,8 @@ import org.bukkit.configuration.serialization.ConfigurationSerialization;
+ 
+ public class YamlConstructor extends SafeConstructor {
+ 
+-    public YamlConstructor() {
++    public YamlConstructor(@NotNull LoaderOptions options) {
++        super(options);
+         this.yamlConstructors.put(Tag.MAP, new ConstructCustomObject());
+     }
+ 
+diff --git a/src/main/java/org/bukkit/configuration/file/YamlRepresenter.java b/src/main/java/org/bukkit/configuration/file/YamlRepresenter.java
+index 63cb3555..15189213 100644
+--- a/src/main/java/org/bukkit/configuration/file/YamlRepresenter.java
++++ b/src/main/java/org/bukkit/configuration/file/YamlRepresenter.java
+@@ -8,12 +8,14 @@ import org.bukkit.configuration.serialization.ConfigurationSerializable;
+ import org.bukkit.configuration.serialization.ConfigurationSerialization;
+ 
+ import org.jetbrains.annotations.NotNull;
++import org.yaml.snakeyaml.DumperOptions;
+ import org.yaml.snakeyaml.nodes.Node;
+ import org.yaml.snakeyaml.representer.Representer;
+ 
+ public class YamlRepresenter extends Representer {
+ 
+-    public YamlRepresenter() {
++    public YamlRepresenter(@NotNull DumperOptions options) {
++        super(options);
+         this.multiRepresenters.put(ConfigurationSection.class, new RepresentConfigurationSection());
+         this.multiRepresenters.put(ConfigurationSerializable.class, new RepresentConfigurationSerializable());
+     }
+diff --git a/src/main/java/org/bukkit/plugin/PluginDescriptionFile.java b/src/main/java/org/bukkit/plugin/PluginDescriptionFile.java
+index 4574a965..7054ca13 100644
+--- a/src/main/java/org/bukkit/plugin/PluginDescriptionFile.java
++++ b/src/main/java/org/bukkit/plugin/PluginDescriptionFile.java
+@@ -21,6 +21,7 @@ import org.bukkit.permissions.Permission;
+ import org.bukkit.permissions.PermissionDefault;
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
++import org.yaml.snakeyaml.LoaderOptions;
+ import org.yaml.snakeyaml.Yaml;
+ import org.yaml.snakeyaml.constructor.AbstractConstruct;
+ import org.yaml.snakeyaml.constructor.SafeConstructor;
+@@ -186,7 +187,7 @@ public final class PluginDescriptionFile {
+         @Override
+         @NotNull
+         protected Yaml initialValue() {
+-            return new Yaml(new SafeConstructor() {
++            return new Yaml(new SafeConstructor(new LoaderOptions()) {
+                 {
+                     yamlConstructors.put(null, new AbstractConstruct() {
+                         @NotNull
+diff --git a/src/test/java/org/bukkit/util/io/BukkitObjectStreamTest.java b/src/test/java/org/bukkit/util/io/BukkitObjectStreamTest.java
+index d0af4a01..823408ea 100644
+--- a/src/test/java/org/bukkit/util/io/BukkitObjectStreamTest.java
++++ b/src/test/java/org/bukkit/util/io/BukkitObjectStreamTest.java
+@@ -21,7 +21,7 @@ import org.junit.runner.RunWith;
+ import org.junit.runners.Parameterized;
+ import org.junit.runners.Parameterized.Parameter;
+ import org.junit.runners.Parameterized.Parameters;
+-import org.yaml.snakeyaml.external.biz.base64Coder.Base64Coder;
++import cn.xinyue_neko.base64.Base64;
+ 
+ import com.google.common.collect.ImmutableList;
+ 
+@@ -102,7 +102,7 @@ public class BukkitObjectStreamTest {
+             }
+         }
+ 
+-        final byte[] preEncodedArray = Base64Coder.decode(preEncoded);
++        final byte[] preEncodedArray = Base64.decode(preEncoded);
+ 
+         final Object readBack;
+         final Object preEncoded;
+@@ -162,7 +162,7 @@ public class BukkitObjectStreamTest {
+             }
+         }
+ 
+-        final String string = new String(Base64Coder.encode(out.toByteArray()));
++        final String string = new String(Base64.encode(out.toByteArray()));
+         try {
+             assertThat(preEncoded, is(string));
+         } catch (Throwable t) {
+-- 
+2.56.1
+
